@@ -3,8 +3,8 @@
 Runs on port 8082. Data lives in its own MySQL database (Amazon RDS):
 tables `students` and `bookings` (see schema.sql).
 
-Before creating a booking it asks room-service for the room (does it exist?
-what are its capacity and price?) and refuses the booking if the room is
+Before creating a booking it asks room-service for the room availability;
+capacity; and price and refuses the booking if the room is
 already full for those dates. The capacity check runs under a database
 lock (GET_LOCK per room), so it stays correct even with several
 booking-service containers running at once.

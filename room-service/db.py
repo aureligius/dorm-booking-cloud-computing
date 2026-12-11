@@ -1,9 +1,10 @@
 """Small MySQL helper shared in shape by both services.
 
-Connection settings come from environment variables, never from code:
+Connection settings come from environment variables:
   DB_HOST, DB_PORT (3306), DB_USER, DB_PASSWORD, DB_NAME,
-  DB_SSL_CA  path to the Amazon RDS CA bundle; when set, the connection
-             is encrypted (TLS) and the server certificate is verified.
+  DB_SSL_CA  path to the Amazon RDS CA bundle; the connection
+             is encrypted (TLS) and the server certificate is verified
+             when set.
 """
 import os
 import time

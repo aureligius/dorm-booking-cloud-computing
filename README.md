@@ -113,7 +113,7 @@ room-service/      app.py, db.py, schema.sql, seed.sql, requirements.txt, Docker
 booking-service/   app.py, db.py, schema.sql, requirements.txt, Dockerfile
 infra/             config.sh, 01-network-db.sh, 02-images.sh, 03-ecs-alb.sh, 04-tests.sh, 99-cleanup.sh
 scripts/           crud-test.sh, ecr-push.sh, build-run.sh (single-host Docker), inventory.sh
-docs/              architecture.png, erd.png, deployment-plan.md
+docs/              architecture.png, erd.png
 evidence/          outputs/ (command logs), screenshots/
 docker-compose.local.yml   local development stack (MySQL + both services)
 ```
