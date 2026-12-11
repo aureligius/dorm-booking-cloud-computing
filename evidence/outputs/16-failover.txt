@@ -1,0 +1,15 @@
+== Failure/recovery: stop one booking-service task while traffic is running ==
+[12:10:58] Tasks:
+492c0870b5ba49b6916f5a81b05b80ba	us-east-1a	RUNNING	UNKNOWN
+519f4b4cd14d4376b0b3494618c7338c	us-east-1b	RUNNING	UNKNOWN
+[12:11:05] STOPPED task 492c0870b5ba49b6916f5a81b05b80ba
+Requests during the failure (time, HTTP status):
+     40 200
+[12:11:43] Waiting for ECS to replace the task...
+[12:12:14] Tasks after recovery:
+519f4b4cd14d4376b0b3494618c7338c	us-east-1b	RUNNING	UNKNOWN
+700c0ecc524d48aeb099c9680bc77acc	us-east-1a	RUNNING	UNKNOWN
+2026-12-11T12:12:15.040000+00:00	(service booking-service) has reached a steady state.
+2026-12-11T12:11:56.154000+00:00	(service booking-service) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:654654349686:targetgroup/dorm-booking-tg/52428aab5d5dfeef)
+2026-12-11T12:11:27.762000+00:00	(service booking-service) has started 1 tasks: (task 700c0ecc524d48aeb099c9680bc77acc).
+2026-12-11T12:11:27.008000+00:00	(service booking-service, taskSet ecs-svc/5177061552523114088) has begun draining connections on 1 tasks.

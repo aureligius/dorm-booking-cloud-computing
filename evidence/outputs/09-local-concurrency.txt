@@ -1,0 +1,6 @@
+== Local tests (docker-compose.local.yml: MySQL 8.0 + both services), 2026-12-11 12:18:35 UTC ==
+-- Concurrency: 6 simultaneous bookings for room-004 (capacity 3), same dates
+results:
+      3 201
+      3 409
+=> exactly 3 accepted (201) and 3 rejected (409): the per-room database lock prevents overbooking

@@ -1,0 +1,37 @@
+sha256:9b7c99e6a1e4c1e921bf128ed1ba2ca789a0126c57a0715926fb6feed6bf119d
+sha256:5d6aafabe70576d9a9ebee55b09d2a75295d87575dfac82fc237eb4db9514754
+REPOSITORY                                                                  TAG       SIZE
+booking-service                                                             latest    75.4MB
+room-service                                                                latest    75.4MB
+654654349686.dkr.ecr.us-east-1.amazonaws.com/dorm-booking/booking-service   v1        48.9MB
+654654349686.dkr.ecr.us-east-1.amazonaws.com/dorm-booking/room-service      v1        48.9MB
+WARNING! Your password will be stored unencrypted in /home/ec2-user/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
+The push refers to repository [654654349686.dkr.ecr.us-east-1.amazonaws.com/dorm-booking/room-service]
+v2: digest: sha256:6e834aa93f34ae4fc3eaed43dd48a7157a8ac4d775a1d776933b195f426481f8 size: 2405
+The push refers to repository [654654349686.dkr.ecr.us-east-1.amazonaws.com/dorm-booking/booking-service]
+v2: digest: sha256:0d355aefc565c508323cd2ef3cf395f3413cec9d26d113b5dba5413f124d28ef size: 2405
+---------------------------------------------------
+|                 DescribeImages                  |
++-----------------------------------+-------------+
+|              pushed               |  sizeBytes  |
++-----------------------------------+-------------+
+|  2026-12-11T12:00:30.315000+00:00 |  27712105   |
++-----------------------------------+-------------+
+||                     tags                      ||
+|+-----------------------------------------------+|
+||  v2                                           ||
+|+-----------------------------------------------+|
+|                 DescribeImages                  |
++-----------------------------------+-------------+
+|              pushed               |  sizeBytes  |
++-----------------------------------+-------------+
+|  2026-11-27T15:27:00.805000+00:00 |  18055487   |
++-----------------------------------+-------------+
+||                     tags                      ||
+|+-----------------------------------------------+|
+||  v1                                           ||
+|+-----------------------------------------------+|

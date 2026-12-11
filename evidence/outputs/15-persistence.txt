@@ -1,0 +1,14 @@
+== Persistence: data survives replacing every container ==
+{"bookingId": "bkg-4cba2bc2", "roomId": "room-004", "checkInDate": "2027-02-01", "checkOutDate": "2027-06-01", "durationMonths": 4, "pricePerMonth": 700000, "totalPrice": 2800000, "status": "PENDING", "createdAt": "2026-12-11T12:07:43Z", "updatedAt": "2026-12-11T12:07:43Z", "student": {"studentId": "stu-94a918ed", "studentName": "Persistence Test", "studentEmail": "persist@example.com"}}
+HTTP 201
+
+[12:07:43] booking bkg-4cba2bc2 created. Tasks before redeploy:
+3928186e19bf4013b8b4f3b713049eb2	us-east-1b	RUNNING	UNKNOWN
+3ccead8e83374a4a891ced158637a61b	us-east-1a	RUNNING	UNKNOWN
+[12:07:46] forced a new deployment: ECS replaces all booking-service tasks...
+[12:10:53] Tasks after redeploy (new IDs):
+492c0870b5ba49b6916f5a81b05b80ba	us-east-1a	RUNNING	UNKNOWN
+519f4b4cd14d4376b0b3494618c7338c	us-east-1b	RUNNING	UNKNOWN
+[12:10:55] GET /bookings/bkg-4cba2bc2 from the new containers:
+{"bookingId": "bkg-4cba2bc2", "roomId": "room-004", "checkInDate": "2027-02-01", "checkOutDate": "2027-06-01", "durationMonths": 4, "pricePerMonth": 700000, "totalPrice": 2800000, "status": "PENDING", "createdAt": "2026-12-11T12:07:43Z", "updatedAt": "2026-12-11T12:07:43Z", "student": {"studentId": "stu-94a918ed", "studentName": "Persistence Test", "studentEmail": "persist@example.com"}}
+HTTP 200

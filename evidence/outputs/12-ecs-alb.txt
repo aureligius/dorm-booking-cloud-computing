@@ -1,0 +1,19 @@
+ACTIVE
+room-service	2
+booking-service	2
+room-service
+booking-service
+== Waiting for both services to become stable (a few minutes) ==
+-------------------------------------------------------------------------------------------------------------------
+|                                                DescribeServices                                                 |
++---------+----------+------------------+-------------------------------------------------------------------------+
+| desired | running  |     service      |                                 taskDef                                 |
++---------+----------+------------------+-------------------------------------------------------------------------+
+|  2      |  2       |  room-service    |  arn:aws:ecs:us-east-1:654654349686:task-definition/room-service:2      |
+|  2      |  2       |  booking-service |  arn:aws:ecs:us-east-1:654654349686:task-definition/booking-service:2   |
++---------+----------+------------------+-------------------------------------------------------------------------+
+10.16.20.57	us-east-1b	healthy
+10.16.10.107	us-east-1a	healthy
+10.16.20.249	us-east-1b	healthy
+10.16.10.215	us-east-1a	healthy
+APP URL: http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com

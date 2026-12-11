@@ -1,0 +1,25 @@
+            {
+                "port": 8081,
+                "from": "sg-064656a5650e26cf6"
+            }
+        ]
+    }
+]
+== DB subnet group (private subnets, 2 AZs) ==
+c237856a5966514l18548447t1w654654349686-dbsubnetgroup-fgzndgwxobd4
+subnet-00840a23bb61ca74c	us-east-1b
+subnet-0de01398df5e78891	us-east-1a
+== RDS MySQL ==
+dorm-booking-db	creating
+---------------------------------------------------------------------------------------
+|                                 DescribeDBInstances                                 |
++-------------+-----------------------------------------------------------------------+
+|  class      |  db.t3.micro                                                          |
+|  encrypted  |  True                                                                 |
+|  engine     |  mysql                                                                |
+|  multiAZ    |  False                                                                |
+|  public     |  False                                                                |
+|  status     |  creating                                                             |
+|  subnetGroup|  c237856a5966514l18548447t1w654654349686-dbsubnetgroup-fgzndgwxobd4   |
+|  version    |  8.4.11                                                               |
++-------------+-----------------------------------------------------------------------+

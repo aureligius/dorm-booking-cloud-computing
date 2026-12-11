@@ -1,0 +1,27 @@
+== Failure/recovery: room-service completely down ==
+{"bookingId": "bkg-54c3b56c", "roomId": "room-002", "checkInDate": "2027-03-01", "checkOutDate": "2027-04-01", "durationMonths": 1, "pricePerMonth": 850000, "totalPrice": 850000, "status": "PENDING", "createdAt": "2026-12-11T12:12:20Z", "updatedAt": "2026-12-11T12:12:20Z", "student": {"studentId": "stu-e18d55f8", "studentName": "Before Outage", "studentEmail": "before@example.com"}}
+HTTP 201
+
+[12:12:21] room-service scaled to 0 tasks
+-- browse rooms (room-service is down):
+<html>
+<head><title>503 Service Temporarily Unavailable</title></head>
+<body>
+<center><h1>503 Service Temporarily Unavailable</h1></center>
+</body>
+</html>
+
+HTTP 503
+-- create booking (needs room-service):
+{"error": "room-service unavailable"}
+HTTP 503
+
+-- read existing booking (does NOT need room-service):
+[{"bookingId": "bkg-72be96cd", "roomId": "room-001", "checkInDate": "2027-07-15", "checkOutDate": "2027-10-15", "durationMonths": 3, "pricePerMonth": 1200000, "totalPrice": 3600000, "status": "PENDING", "createdAt": "2026-12-11T12:06:39Z", "updatedAt": "2026-12-11T12:06:39Z", "student": {"studentId": "stu-d9916fb2", "studentName": "Second Student", "studentEmail": "second@example.com"}}, {"bookingId": "bkg-4cba2bc2", "roomId": "room-004", "checkInDate": "2027-02-01", "checkOutDate": "2027-06-01", "durationMonths": 4, "pricePerMonth": 700000, "totalPrice": 2800000, "status": "PENDING", "createdAt": "2026-12-11T12:07:43Z", "updatedAt": "2026-12-11T12:07:43Z", "student": {"studentId": "stu-94a918ed", "studentName": "Persistence Test", "studentEmail": "persist@example.com"}}, {"bookingId": "bkg-54c3b56c", "roomId": "room-002", "checkInDate": "2027-03-01", "checkOutDate": "2027-04-01", "durationMonths": 1, "pricePerMonth": 850000, "totalPrice": 850000, "status": "PENDING", "createdAt": "2026-12-11T12:12:20Z", "updatedAt": "2026-12-11T12:12:20Z", "student": {"studentId": "stu-e18d55f8", "studentName": "Before Outage", "studentEmail": "before@example.com"}}]
+HTTP 200
+[12:13:08] room-service scaled back to 2 tasks
+-- after recovery:
+GET /rooms HTTP 200
+{"bookingId": "bkg-6790b07f", "roomId": "room-002", "checkInDate": "2027-03-01", "checkOutDate": "2027-04-01", "durationMonths": 1, "pricePerMonth": 850000, "totalPrice": 850000, "status": "PENDING", "createdAt": "2026-12-11T12:13:54Z", "updatedAt": "2026-12-11T12:13:54Z", "student": {"studentId": "stu-63da3774", "studentName": "After Outage", "studentEmail": "after@example.com"}}
+HTTP 201
+

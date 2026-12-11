@@ -1,0 +1,10 @@
+== Security tests from an outside computer (the internet), 2026-12-11 12:08:17 UTC ==
+-- 1. Database endpoint: resolves to a PRIVATE address and is unreachable from the internet
+dorm-booking-db.cpa2gqoi8npn.us-east-1.rds.amazonaws.com -> 10.16.30.20
+port 3306: not reachable -> TimeoutError
+-- 2. Only the load balancer answers on the public internet
+ALB port 80   -> HTTP 200
+ALB port 8082 -> blocked (connection timed out)
+-- 3. No credentials committed in the repository
+no AWS access keys or hard-coded passwords found
+   (the DB password is generated on the Cloud9 host into ~/.dorm-db-password, outside the repo)

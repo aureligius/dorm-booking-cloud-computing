@@ -1,0 +1,55 @@
+== Tables in Amazon RDS (dorm-booking-db.cpa2gqoi8npn.us-east-1.rds.amazonaws.com) ==
++---------------+------------------------+
+| mysql_version | tls_cipher             |
++---------------+------------------------+
+| 8.4.11        | TLS_AES_256_GCM_SHA384 |
++---------------+------------------------+
++--------------------+
+| Database           |
++--------------------+
+| bookingdb          |
+| information_schema |
+| mysql              |
+| performance_schema |
+| roomdb             |
+| sys                |
++--------------------+
++--------------+------------+------------+
+| TABLE_SCHEMA | TABLE_NAME | TABLE_ROWS |
++--------------+------------+------------+
+| bookingdb    | bookings   |          1 |
+| bookingdb    | students   |          2 |
+| roomdb       | dorms      |          3 |
+| roomdb       | rooms      |          4 |
++--------------+------------+------------+
++--------------+------------+-------------+-----------------------+------------------------+
+| TABLE_SCHEMA | TABLE_NAME | COLUMN_NAME | REFERENCED_TABLE_NAME | REFERENCED_COLUMN_NAME |
++--------------+------------+-------------+-----------------------+------------------------+
+| bookingdb    | bookings   | student_id  | students              | student_id             |
+| roomdb       | rooms      | dorm_id     | dorms                 | dorm_id                |
++--------------+------------+-------------+-----------------------+------------------------+
++----------+------------------------+--------------+-----------+-----------------+----------+
+| room_id  | dorm_name              | area         | room_type | price_per_month | capacity |
++----------+------------------------+--------------+-----------+-----------------+----------+
+| room-001 | Wisma Pogung Asri      | Pogung       | single    |         1200000 |        1 |
+| room-002 | Wisma Pogung Asri      | Pogung       | shared    |          850000 |        2 |
+| room-003 | Kos Karangmalang Indah | Karangmalang | single    |         1500000 |        1 |
+| room-004 | Asrama Sendowo         | Sendowo      | shared    |          700000 |        3 |
++----------+------------------------+--------------+-----------+-----------------+----------+
++--------------+------------------+---------------------+
+| student_id   | student_name     | student_email       |
++--------------+------------------+---------------------+
+| stu-2acd5717 | Test Student     | student@example.com |
+| stu-63da3774 | After Outage     | after@example.com   |
+| stu-94a918ed | Persistence Test | persist@example.com |
+| stu-d9916fb2 | Second Student   | second@example.com  |
+| stu-e18d55f8 | Before Outage    | before@example.com  |
++--------------+------------------+---------------------+
++--------------+--------------+----------+---------------+-----------------+-----------------+---------+---------------------+---------------------+
+| booking_id   | student_id   | room_id  | check_in_date | duration_months | price_per_month | status  | created_at          | updated_at          |
++--------------+--------------+----------+---------------+-----------------+-----------------+---------+---------------------+---------------------+
+| bkg-4cba2bc2 | stu-94a918ed | room-004 | 2027-02-01    |               4 |          700000 | PENDING | 2026-12-11 12:07:43 | 2026-12-11 12:07:43 |
+| bkg-54c3b56c | stu-e18d55f8 | room-002 | 2027-03-01    |               1 |          850000 | PENDING | 2026-12-11 12:12:20 | 2026-12-11 12:12:20 |
+| bkg-6790b07f | stu-63da3774 | room-002 | 2027-03-01    |               1 |          850000 | PENDING | 2026-12-11 12:13:54 | 2026-12-11 12:13:54 |
+| bkg-72be96cd | stu-d9916fb2 | room-001 | 2027-07-15    |               3 |         1200000 | PENDING | 2026-12-11 12:06:39 | 2026-12-11 12:06:39 |
++--------------+--------------+----------+---------------+-----------------+-----------------+---------+---------------------+---------------------+

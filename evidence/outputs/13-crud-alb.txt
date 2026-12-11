@@ -1,0 +1,62 @@
+== CRUD through the Application Load Balancer: http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com (Fri Dec 11 12:06:38 UTC 2026) ==
+== Test run 2026-12-11T12:06:38Z on ip-10-16-10-110.ec2.internal ==
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/health 
+{"error": "route not found"}
+HTTP 404
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/health 
+{"error": "route not found"}
+HTTP 404
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/rooms?area=Pogung 
+[{"roomId": "room-001", "dormId": "dorm-01", "dormName": "Wisma Pogung Asri", "area": "Pogung", "roomType": "single", "pricePerMonth": 1200000, "capacity": 1}, {"roomId": "room-002", "dormId": "dorm-01", "dormName": "Wisma Pogung Asri", "area": "Pogung", "roomType": "shared", "pricePerMonth": 850000, "capacity": 2}]
+HTTP 200
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/dorms 
+[{"dormId": "dorm-01", "dormName": "Wisma Pogung Asri", "area": "Pogung"}, {"dormId": "dorm-02", "dormName": "Kos Karangmalang Indah", "area": "Karangmalang"}, {"dormId": "dorm-03", "dormName": "Asrama Sendowo", "area": "Sendowo"}]
+HTTP 200
+
+### POST http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings (create)
+{"bookingId": "bkg-57f18aa8", "roomId": "room-001", "checkInDate": "2027-01-15", "checkOutDate": "2027-07-15", "durationMonths": 6, "pricePerMonth": 1200000, "totalPrice": 7200000, "status": "PENDING", "createdAt": "2026-12-11T12:06:38Z", "updatedAt": "2026-12-11T12:06:38Z", "student": {"studentId": "stu-2acd5717", "studentName": "Test Student", "studentEmail": "student@example.com"}}
+HTTP 201
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings/bkg-57f18aa8 
+{"bookingId": "bkg-57f18aa8", "roomId": "room-001", "checkInDate": "2027-01-15", "checkOutDate": "2027-07-15", "durationMonths": 6, "pricePerMonth": 1200000, "totalPrice": 7200000, "status": "PENDING", "createdAt": "2026-12-11T12:06:38Z", "updatedAt": "2026-12-11T12:06:38Z", "student": {"studentId": "stu-2acd5717", "studentName": "Test Student", "studentEmail": "student@example.com"}}
+HTTP 200
+
+### PUT http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings/bkg-57f18aa8 {"status":"CONFIRMED"}
+{"bookingId": "bkg-57f18aa8", "roomId": "room-001", "checkInDate": "2027-01-15", "checkOutDate": "2027-07-15", "durationMonths": 6, "pricePerMonth": 1200000, "totalPrice": 7200000, "status": "CONFIRMED", "createdAt": "2026-12-11T12:06:38Z", "updatedAt": "2026-12-11T12:06:38Z", "student": {"studentId": "stu-2acd5717", "studentName": "Test Student", "studentEmail": "student@example.com"}}
+HTTP 200
+
+### POST http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings {"roomId":"room-001","studentName":"Second Student","studentEmail":"second@example.com","checkInDate":"2027-03-01"}
+{"error": "room is full for these dates"}
+HTTP 409
+
+### POST http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings {"roomId":"room-001","studentName":"Second Student","studentEmail":"second@example.com","checkInDate":"2027-07-15","durationMonths":3}
+{"bookingId": "bkg-72be96cd", "roomId": "room-001", "checkInDate": "2027-07-15", "checkOutDate": "2027-10-15", "durationMonths": 3, "pricePerMonth": 1200000, "totalPrice": 3600000, "status": "PENDING", "createdAt": "2026-12-11T12:06:39Z", "updatedAt": "2026-12-11T12:06:39Z", "student": {"studentId": "stu-d9916fb2", "studentName": "Second Student", "studentEmail": "second@example.com"}}
+HTTP 201
+
+### POST http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings {"roomId":"room-999","studentName":"X","studentEmail":"x@example.com","checkInDate":"2027-01-15"}
+{"error": "room not found"}
+HTTP 404
+
+### POST http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings {"roomId":"room-002"}
+{"error": "missing fields: studentName, studentEmail, checkInDate"}
+HTTP 400
+
+### DELETE http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings/bkg-57f18aa8 
+
+HTTP 204
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings/bkg-57f18aa8 
+{"error": "booking not found"}
+HTTP 404
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/students/stu-2acd5717 
+{"studentId": "stu-2acd5717", "studentName": "Test Student", "studentEmail": "student@example.com", "bookings": []}
+HTTP 200
+
+### GET http://dorm-booking-alb-197023286.us-east-1.elb.amazonaws.com/bookings 
+[{"bookingId": "bkg-72be96cd", "roomId": "room-001", "checkInDate": "2027-07-15", "checkOutDate": "2027-10-15", "durationMonths": 3, "pricePerMonth": 1200000, "totalPrice": 3600000, "status": "PENDING", "createdAt": "2026-12-11T12:06:39Z", "updatedAt": "2026-12-11T12:06:39Z", "student": {"studentId": "stu-d9916fb2", "studentName": "Second Student", "studentEmail": "second@example.com"}}]
+HTTP 200
+
