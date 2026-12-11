@@ -1,0 +1,35 @@
+# LOCAL DEVELOPMENT ONLY: runs both services against a throwaway MySQL
+# container. On AWS the services use Amazon RDS instead (see README).
+# Usage: docker compose -f docker-compose.local.yml up -d --build
+services:
+  mysql:
+    image: public.ecr.aws/docker/library/mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_PASSWORD:-local-dev-only}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 3s
+      retries: 30
+
+  room-service:
+    build: ./room-service
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-local-dev-only}
+      DB_NAME: roomdb
+    ports: ["8081:8081"]
+    depends_on: { mysql: { condition: service_healthy } }
+    restart: unless-stopped
+
+  booking-service:
+    build: ./booking-service
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-local-dev-only}
+      DB_NAME: bookingdb
+      ROOM_SERVICE_URL: http://room-service:8081
+    ports: ["8082:8082"]
+    depends_on: { mysql: { condition: service_healthy } }
+    restart: unless-stopped

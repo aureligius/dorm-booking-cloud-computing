@@ -18,6 +18,7 @@ echo "== Test run $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(hostname) =="
 call GET  "$R/health"
 call GET  "$B/health"
 call GET  "$R/rooms?area=Pogung"
+call GET  "$R/dorms"
 
 # CREATE (room-001 is a single room, capacity 1)
 OUT=$(curl -s -w '
@@ -28,8 +29,12 @@ ID=$(echo "$OUT" | sed -n 's/.*"bookingId": *"\([^"]*\)".*/\1/p')
 
 call GET    "$B/bookings/$ID"                                        # READ
 call PUT    "$B/bookings/$ID" '{"status":"CONFIRMED"}'               # UPDATE
-call POST   "$B/bookings" '{"roomId":"room-001","studentName":"Second Student","checkInDate":"2027-01-15"}'   # expect 409 full
-call POST   "$B/bookings" '{"roomId":"room-999","studentName":"X","checkInDate":"2027-01-15"}'               # expect 404 room
+call POST   "$B/bookings" '{"roomId":"room-001","studentName":"Second Student","studentEmail":"second@example.com","checkInDate":"2027-03-01"}'   # overlaps -> expect 409 full
+call POST   "$B/bookings" '{"roomId":"room-001","studentName":"Second Student","studentEmail":"second@example.com","checkInDate":"2027-07-15","durationMonths":3}'   # after first stay ends -> expect 201
+call POST   "$B/bookings" '{"roomId":"room-999","studentName":"X","studentEmail":"x@example.com","checkInDate":"2027-01-15"}'   # expect 404 room
 call POST   "$B/bookings" '{"roomId":"room-002"}'                    # expect 400
 call DELETE "$B/bookings/$ID"                                        # DELETE -> 204
 call GET    "$B/bookings/$ID"                                        # expect 404
+SID=$(echo "$OUT" | sed -n 's/.*"studentId": *"\([^"]*\)".*/\1/p')
+call GET    "$B/students/$SID"                                       # student row kept, booking gone
+call GET    "$B/bookings"                                            # list
