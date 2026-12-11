@@ -1,10 +1,11 @@
 """room-service: read-only catalog of dorm rooms near campus.
 
-Runs on port 8081. Uses only the Python standard library so the Docker
-image stays small and builds quickly.
+Runs on port 8081. Data lives in its own MySQL database (Amazon RDS):
+tables `dorms` and `rooms` (see schema.sql).
 
 Endpoints
-  GET /health                         -> {"status": "ok"}
+  GET /health                         -> 200 ok | 503 database unreachable
+  GET /dorms                          -> list dorms
   GET /rooms?area=..&maxPrice=..      -> list rooms (optional filters)
   GET /rooms/{roomId}                 -> one room, 404 if unknown
 """
@@ -13,19 +14,25 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-PORT = int(os.environ.get("PORT", "8081"))
+import pymysql
 
-# Seed catalog. In the implementation phase this moves to Amazon RDS (MySQL).
-ROOMS = {
-    "room-001": {"roomId": "room-001", "dormName": "Wisma Pogung Asri", "area": "Pogung",
-                 "roomType": "single", "pricePerMonth": 1200000, "capacity": 1},
-    "room-002": {"roomId": "room-002", "dormName": "Wisma Pogung Asri", "area": "Pogung",
-                 "roomType": "shared", "pricePerMonth": 850000, "capacity": 2},
-    "room-003": {"roomId": "room-003", "dormName": "Kos Karangmalang Indah", "area": "Karangmalang",
-                 "roomType": "single", "pricePerMonth": 1500000, "capacity": 1},
-    "room-004": {"roomId": "room-004", "dormName": "Asrama Sendowo", "area": "Sendowo",
-                 "roomType": "shared", "pricePerMonth": 700000, "capacity": 3},
-}
+import db
+
+PORT = int(os.environ.get("PORT", "8081"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+ROOM_SELECT = """
+    SELECT r.room_id AS roomId, d.dorm_id AS dormId, d.dorm_name AS dormName,
+           d.area, r.room_type AS roomType, r.price_per_month AS pricePerMonth,
+           r.capacity
+    FROM rooms r JOIN dorms d ON d.dorm_id = r.dorm_id
+"""
+
+
+def query(sql, args=()):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(sql, args)
+        return cur.fetchall()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -38,35 +45,50 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        try:
+            self._route()
+        except pymysql.err.MySQLError as e:
+            print(f"database error: {e}", flush=True)
+            self._send(503, {"error": "database unavailable"})
+
+    def _route(self):
         url = urlparse(self.path)
         parts = [p for p in url.path.split("/") if p]
 
         if parts == ["health"]:
-            return self._send(200, {"status": "ok", "service": "room-service"})
+            if db.healthy():
+                return self._send(200, {"status": "ok", "service": "room-service", "database": "up"})
+            return self._send(503, {"status": "error", "service": "room-service", "database": "down"})
+
+        if parts == ["dorms"]:
+            return self._send(200, query(
+                "SELECT dorm_id AS dormId, dorm_name AS dormName, area FROM dorms ORDER BY dorm_id"))
 
         if parts == ["rooms"]:
             q = parse_qs(url.query)
-            rooms = list(ROOMS.values())
+            where, args = [], []
             if "area" in q:
-                area = q["area"][0].lower()
-                rooms = [r for r in rooms if r["area"].lower() == area]
+                where.append("LOWER(d.area) = LOWER(%s)")
+                args.append(q["area"][0])
             if "maxPrice" in q:
                 try:
-                    max_price = int(q["maxPrice"][0])
+                    args.append(int(q["maxPrice"][0]))
                 except ValueError:
                     return self._send(400, {"error": "maxPrice must be an integer"})
-                rooms = [r for r in rooms if r["pricePerMonth"] <= max_price]
-            return self._send(200, rooms)
+                where.append("r.price_per_month <= %s")
+            sql = ROOM_SELECT + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY r.room_id"
+            return self._send(200, query(sql, args))
 
         if len(parts) == 2 and parts[0] == "rooms":
-            room = ROOMS.get(parts[1])
-            if room is None:
+            rows = query(ROOM_SELECT + " WHERE r.room_id = %s", (parts[1],))
+            if not rows:
                 return self._send(404, {"error": "room not found"})
-            return self._send(200, room)
+            return self._send(200, rows[0])
 
         return self._send(404, {"error": "route not found"})
 
 
 if __name__ == "__main__":
+    db.init(os.path.join(HERE, "schema.sql"), os.path.join(HERE, "seed.sql"))
     print(f"room-service listening on :{PORT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
